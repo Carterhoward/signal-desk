@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Rep – Signal Desk</title>
+<meta name="claude:search" content="A personal work list for one account executive. It ranks open deals and customer replies by urgency (URGENT, High, Medium, Watch), grouped by what the customer did: asked to buy, waiting on a follow-up, engaged but not reached, and clean-up. A second tab lists every open deal with search, sort and tier filters. Also known as a sales queue or daily call list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one column; summary tiles, then sections in order of urgency, clean-up last */
+  --bg:#f6f7f9;--card:#ffffff;--ink:#1b2430;--muted:#5d6877;--line:#dfe3e9;--accent:#1d5fa8;
+  --urgent:#b3261e;--urgent-bg:#fde8e6;--high:#9a5b00;--high-bg:#fff0d6;--med:#1d5fa8;--med-bg:#e3eefa;--watch:#5d6877;--watch-bg:#eceff3;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161c;--card:#1a2029;--ink:#e8ecf2;--muted:#9aa5b4;--line:#2a323d;--accent:#6aa9ea;
+  --urgent:#ff8a80;--urgent-bg:#3a1c1a;--high:#ffc266;--high-bg:#3a2b10;--med:#8cbcf0;--med-bg:#182a40;--watch:#9aa5b4;--watch-bg:#232a34;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c;--card:#1a2029;--ink:#e8ecf2;--muted:#9aa5b4;--line:#2a323d;--accent:#6aa9ea;
+  --urgent:#ff8a80;--urgent-bg:#3a1c1a;--high:#ffc266;--high-bg:#3a2b10;--med:#8cbcf0;--med-bg:#182a40;--watch:#9aa5b4;--watch-bg:#232a34;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:17px;margin:0;font-weight:600;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;color:var(--muted);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13px}
+.tile.u{border-top:4px solid var(--urgent)}.tile.h{border-top:4px solid var(--high)}.tile.m{border-top:4px solid var(--med)}.tile.w{border-top:4px solid var(--watch)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+section.card header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+section.card header p{margin:0;color:var(--muted);font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.02em;border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+th.sortable{cursor:pointer}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+a{color:var(--accent)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.URGENT{background:var(--urgent-bg);color:var(--urgent)}.pill.High{background:var(--high-bg);color:var(--high)}.pill.Medium{background:var(--med-bg);color:var(--med)}.pill.Watch{background:var(--watch-bg);color:var(--watch)}
+.why{color:var(--muted);font-size:13px;margin-top:2px}
+.empty{color:var(--muted);padding:8px 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools input,.tools select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+.tools input{flex:1 1 220px}
+details summary{cursor:pointer;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div>
+  <h1>Sample Rep – Signal Desk</h1>
+  <p class="sub">Updated Dec 28, 2026, 3:00 PM ET from the last refresh. Open deals and customer replies, ranked by what needs you first.</p>
+</div>
+<div class="note">This is a snapshot, not a live view. Deals closed or reassigned before the update are removed, but anything that changed since is not. Sample data: company names, contacts and notes are anonymized.</div>
+<div class="tiles" id="tiles"></div>
+<div class="tabs" role="group" aria-label="View">
+  <button type="button" id="t_q" aria-pressed="true">Work queue</button>
+  <button type="button" id="t_o" aria-pressed="false">My opportunities</button>
+</div>
+<div id="v_q"></div>
+<div id="v_o" hidden>
+  <section class="card">
+    <header><h2>My opportunities</h2><p id="o_count"></p></header>
+    <div class="tools">
+      <input type="search" id="o_q" placeholder="Search company or notes" aria-label="Search">
+      <select id="o_t" aria-label="Tier"><option value="">All tiers</option><option>URGENT</option><option>High</option><option>Medium</option><option>Watch</option></select>
+      <select id="o_s" aria-label="Section"><option value="">All sections</option><option value="1">Buying conversations</option><option value="2">Follow-ups we owe</option><option value="3">Engaged, not reached</option><option value="4">Watch</option><option value="5">Clean-up</option></select>
+    </div>
+    <div class="scroll"><table><thead><tr id="o_h"></tr></thead><tbody id="o_b"></tbody></table></div>
+  </section>
+</div>
+</main>
+<script>
+const DATA={"rows": [{"kind": "deal", "id": "1", "co": "Sample Company 01", "url": "#", "amt": 3219.89, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-22", "what": "", "touches": 4, "due": "", "worked": false}, {"kind": "deal", "id": "2", "co": "Sample Company 02", "url": "#", "amt": 2872.0, "pipe": "SP", "sec": 1, "tier": "High", "why": "Conversation in motion, customer active 2026-12-23.", "next": "Reach out: customer active after last touch", "last": "2026-12-28", "what": "", "touches": 5, "due": "", "worked": true}, {"kind": "deal", "id": "3", "co": "Sample Company 03", "url": "#", "amt": 3060.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "", "touches": 7, "due": "", "worked": true}, {"kind": "deal", "id": "4", "co": "Sample Company 04", "url": "#", "amt": 0.0, "pipe": "SP", "sec": 3, "tier": "High", "why": "Customer active 2026-12-21, not reached.", "next": "Reach out: customer active after last touch", "last": "2026-12-18", "what": "", "touches": 3, "due": "", "worked": false}, {"kind": "deal", "id": "5", "co": "Sample Company 05", "url": "#", "amt": 1609.3, "pipe": "SP", "sec": 1, "tier": "High", "why": "Conversation in motion, customer active 2026-12-23.", "next": "Reach out: customer active after last touch", "last": "2026-12-28", "what": "", "touches": 5, "due": "", "worked": true}, {"kind": "deal", "id": "6", "co": "Sample Company 06", "url": "#", "amt": 1399.3, "pipe": "SC", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-22", "what": "Call \u00b7 Connected call", "touches": 4, "due": "", "worked": false}, {"kind": "deal", "id": "7", "co": "Sample Company 07", "url": "#", "amt": 4346.3, "pipe": "SP", "sec": 1, "tier": "High", "why": "Conversation in motion, customer active 2026-12-22.", "next": "Reach out: customer active after last touch", "last": "2026-12-18", "what": "", "touches": 12, "due": "", "worked": false}, {"kind": "deal", "id": "8", "co": "Sample Company 08", "url": "#", "amt": 2504.0, "pipe": "SP", "sec": 1, "tier": "High", "why": "Conversation in motion, customer active 2026-12-21.", "next": "Reach out: customer active after last touch", "last": "2026-12-18", "what": "", "touches": 14, "due": "", "worked": false}, {"kind": "deal", "id": "9", "co": "Sample Company 09", "url": "#", "amt": 10000.0, "pipe": "SP", "sec": 1, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Customer replied", "touches": 9, "due": "2026-12-18", "worked": true}, {"kind": "deal", "id": "10", "co": "Sample Company 10", "url": "#", "amt": 2093.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "", "touches": 4, "due": "", "worked": true}, {"kind": "deal", "id": "11", "co": "Sample Company 11", "url": "#", "amt": 9500.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-22", "what": "Call \u00b7 Called, no answer", "touches": 20, "due": "", "worked": false}, {"kind": "deal", "id": "12", "co": "Sample Company 12", "url": "#", "amt": 2411.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 9, "due": "", "worked": true}, {"kind": "deal", "id": "13", "co": "Sample Company 13", "url": "#", "amt": 10000.0, "pipe": "SP", "sec": 2, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Call \u00b7 Voicemail left", "touches": 17, "due": "2026-12-17", "worked": true}, {"kind": "deal", "id": "14", "co": "Sample Company 14", "url": "#", "amt": 1674.4, "pipe": "SP", "sec": 2, "tier": "Medium", "why": "", "next": "Reach out: customer active after last touch", "last": "2026-12-18", "what": "Email \u00b7 Email sent, no reply", "touches": 13, "due": "2026-12-29", "worked": false}, {"kind": "deal", "id": "15", "co": "Sample Company 15", "url": "#", "amt": 1738.05, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "", "touches": 26, "due": "", "worked": true}, {"kind": "deal", "id": "16", "co": "Sample Company 16", "url": "#", "amt": 2093.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 10, "due": "", "worked": true}, {"kind": "deal", "id": "17", "co": "Sample Company 17", "url": "#", "amt": 2800.0, "pipe": "SP", "sec": 2, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-22", "what": "Email \u00b7 Email sent, no reply", "touches": 14, "due": "2026-12-17", "worked": false}, {"kind": "deal", "id": "18", "co": "Sample Company 18", "url": "#", "amt": 2100.8, "pipe": "SP", "sec": 1, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 31, "due": "", "worked": true}, {"kind": "deal", "id": "19", "co": "Sample Company 19", "url": "#", "amt": 12500.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-22", "what": "", "touches": 20, "due": "", "worked": false}, {"kind": "deal", "id": "20", "co": "Sample Company 20", "url": "#", "amt": 12500.0, "pipe": "SP", "sec": 2, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 20, "due": "2026-12-17", "worked": true}, {"kind": "deal", "id": "21", "co": "Sample Company 21", "url": "#", "amt": 10000.0, "pipe": "SP", "sec": 3, "tier": "High", "why": "", "next": "Reach out: customer active after last touch", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 25, "due": "", "worked": true}, {"kind": "deal", "id": "22", "co": "Sample Company 22", "url": "#", "amt": 1510.08, "pipe": "SP", "sec": 2, "tier": "URGENT", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Call \u00b7 Connected call", "touches": 19, "due": "2026-12-27", "worked": true, "dupe": true}, {"kind": "deal", "id": "23", "co": "Sample Company 23", "url": "#", "amt": 3496.8, "pipe": "SP", "sec": 1, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 27, "due": "2026-12-17", "worked": true}, {"kind": "deal", "id": "24", "co": "Sample Company 24", "url": "#", "amt": 10000.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-18", "what": "Email \u00b7 Customer replied", "touches": 7, "due": "", "worked": false}, {"kind": "deal", "id": "25", "co": "Sample Company 25", "url": "#", "amt": 0.0, "pipe": "SP", "sec": 2, "tier": "URGENT", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 14, "due": "2026-12-24", "worked": true}, {"kind": "deal", "id": "26", "co": "Sample Company 26", "url": "#", "amt": 2231.15, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-21", "what": "Email \u00b7 Email sent, no reply", "touches": 13, "due": "", "worked": false}, {"kind": "deal", "id": "27", "co": "Sample Company 27", "url": "#", "amt": 3398.0, "pipe": "SP", "sec": 2, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Call \u00b7 Voicemail left", "touches": 36, "due": "2026-12-18", "worked": true}, {"kind": "deal", "id": "28", "co": "Sample Company 28", "url": "#", "amt": 3000.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-18", "what": "Email \u00b7 Email sent, no reply", "touches": 16, "due": "", "worked": false}, {"kind": "deal", "id": "29", "co": "Sample Company 29", "url": "#", "amt": 1609.3, "pipe": "SC", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-18", "what": "Email \u00b7 Email sent, no reply", "touches": 20, "due": "", "worked": false}, {"kind": "deal", "id": "30", "co": "Sample Company 30", "url": "#", "amt": 2000.0, "pipe": "SP", "sec": 2, "tier": "URGENT", "why": "", "next": "Follow up", "last": "2026-12-23", "what": "Email \u00b7 Email sent, no reply", "touches": 21, "due": "2026-12-24", "worked": false}, {"kind": "deal", "id": "31", "co": "Sample Company 31", "url": "#", "amt": 1997.59, "pipe": "SC", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 20, "due": "", "worked": true}, {"kind": "deal", "id": "32", "co": "Sample Company 32", "url": "#", "amt": 3800.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 18, "due": "", "worked": true}, {"kind": "deal", "id": "33", "co": "Sample Company 33", "url": "#", "amt": 1784.92, "pipe": "SP", "sec": 2, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 26, "due": "2026-12-18", "worked": true}, {"kind": "deal", "id": "34", "co": "Sample Company 34", "url": "#", "amt": 3496.8, "pipe": "SP", "sec": 2, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 20, "due": "2026-12-15", "worked": true}, {"kind": "deal", "id": "35", "co": "Sample Company 35", "url": "#", "amt": 1465.1, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 40, "due": "", "worked": true}, {"kind": "deal", "id": "36", "co": "Sample Company 36", "url": "#", "amt": 2093.0, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-15", "what": "Call \u00b7 Connected call", "touches": 13, "due": "2027-01-15", "worked": false}, {"kind": "deal", "id": "37", "co": "Sample Company 37", "url": "#", "amt": 3500.0, "pipe": "GC", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Email \u00b7 Email sent, no reply", "touches": 24, "due": "", "worked": true}, {"kind": "deal", "id": "38", "co": "Sample Company 38", "url": "#", "amt": 1709.88, "pipe": "SP", "sec": 1, "tier": "High", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "Call \u00b7 Connected call", "touches": 15, "due": "2026-12-18", "worked": true}, {"kind": "deal", "id": "39", "co": "Sample Company 39", "url": "#", "amt": 2714.88, "pipe": "SP", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-22", "what": "Email \u00b7 Email sent, no reply", "touches": 21, "due": "2026-12-22", "worked": false}, {"kind": "deal", "id": "40", "co": "Sample Company 40", "url": "#", "amt": 1700.0, "pipe": "SP Qual", "sec": 1, "tier": "High", "why": "", "next": "Call now, then email", "last": "2026-12-21", "what": "", "touches": 5, "due": "", "worked": false}, {"kind": "deal", "id": "41", "co": "Sample Company 41", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 3, "tier": "High", "why": "Customer active 2026-12-28, not reached. customer active 2026-12-28 (login/membership/Pendo) after last touch", "next": "Call now, then email", "last": "2026-12-28", "what": "", "touches": 12, "due": "", "worked": true}, {"kind": "deal", "id": "42", "co": "Sample Company 42", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 4, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-28", "what": "", "touches": 6, "due": "", "worked": true}, {"kind": "deal", "id": "43", "co": "Sample Company 43", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 1, "tier": "High", "why": "", "next": "Call now, then email", "last": "2026-12-28", "what": "", "touches": 15, "due": "", "worked": true}, {"kind": "deal", "id": "44", "co": "Sample Company 44", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 1, "tier": "High", "why": "Conversation in motion, customer active 2026-12-28. customer active 2026-12-28 (login/membership/Pendo) after last touch", "next": "Call now, then email", "last": "2026-12-28", "what": "", "touches": 17, "due": "", "worked": true}, {"kind": "deal", "id": "45", "co": "Sample Company 45", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 1, "tier": "High", "why": "Conversation in motion, customer active 2026-12-25. customer active 2026-12-25 (login/membership/Pendo) after last touch", "next": "Call now, then email", "last": "2026-12-28", "what": "", "touches": 6, "due": "", "worked": true}, {"kind": "deal", "id": "46", "co": "Sample Company 46", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 3, "tier": "High", "why": "Customer active 2026-12-28, not reached. customer active 2026-12-28 (login/membership/Pendo) after last touch", "next": "Call now, then email", "last": "2026-12-28", "what": "", "touches": 7, "due": "", "worked": true}, {"kind": "deal", "id": "47", "co": "Sample Company 47", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 1, "tier": "High", "why": "", "next": "Call now, then email", "last": "2026-12-28", "what": "", "touches": 11, "due": "", "worked": true}, {"kind": "deal", "id": "48", "co": "Sample Company 48", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 3, "tier": "High", "why": "Customer active 2026-12-28, not reached. customer active 2026-12-28 (login/membership/Pendo) after last touch", "next": "Call now, then email", "last": "2026-12-22", "what": "", "touches": 17, "due": "", "worked": false}, {"kind": "deal", "id": "49", "co": "Sample Company 49", "url": "#", "amt": 0.0, "pipe": "SP Qual", "sec": 1, "tier": "High", "why": "Conversation in motion, customer active 2026-12-28. customer active 2026-12-28 (login/membership/Pendo) after last touch", "next": "Call now, then email", "last": "2026-12-28", "what": "", "touches": 7, "due": "", "worked": true}, {"kind": "reply", "id": "50", "co": "Sample Company 50", "name": "Sample Contact A", "url": "#", "amt": 0, "pipe": "", "sec": 1, "tier": "URGENT", "why": "", "next": "Follow up", "last": "2026-12-22", "what": "Customer replied", "touches": 0, "due": "", "worked": false, "since": "2026-12-22"}, {"kind": "reply", "id": "51", "co": "Sample Company 51", "name": "Sample Contact B", "url": "#", "amt": 0, "pipe": "", "sec": 5, "tier": "Watch", "why": "", "next": "Follow up", "last": "2026-12-21", "what": "Customer replied", "touches": 0, "due": "", "worked": false, "since": "2026-12-21"}]};
+const SEC={1:'Buying conversations',2:'Follow-ups we owe',3:'Engaged, not reached',4:'Watch',5:'Clean-up'};
+const HINT={1:'Customers asking about pricing, a demo or a call back, and conversations in motion.',2:'A customer is waiting on us: an overdue next step or a follow-up due.',3:'Customers who logged in, viewed the membership page or showed Pendo activity, and nobody has connected yet.',5:'Not buying signals. Log, close out or hand off.'};
+const RANK={URGENT:4,High:3,Medium:2,Watch:1};
+const rows=DATA.rows;
+const live=rows.filter(r=>!r.worked&&!r.dupe);
+const money=n=>n?'$'+Math.round(n).toLocaleString('en-US'):'—';
+const fmt=s=>{if(!s)return '—';const d=new Date(s.slice(0,10)+'T12:00:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function cmp(a,b){const d=(RANK[b.tier]||0)-(RANK[a.tier]||0);if(d)return d;if(a.tier==='URGENT'){const x=a.since||a.last||'9',y=b.since||b.last||'9';if(x!==y)return x<y?-1:1}return b.amt-a.amt}
+function pill(t){return el('span','pill '+t,t)}
+function companyCell(r){const td=el('td');const a=el('a',null,r.co);a.href=r.url;a.target='_blank';a.rel='noopener';td.appendChild(a);
+  if(r.kind==='reply'&&r.name&&r.name!==r.co){td.appendChild(el('div','why',r.name))}
+  if(r.why)td.appendChild(el('div','why',r.why));return td}
+function row(r){const tr=el('tr');const t=el('td');t.appendChild(pill(r.tier));tr.appendChild(t);tr.appendChild(companyCell(r));
+  tr.appendChild(el('td','n',money(r.amt)));
+  const l=el('td',null,r.last?fmt(r.last)+(r.what?' · '+r.what:''):'—');tr.appendChild(l);
+  tr.appendChild(el('td',null,r.next||'—'));
+  tr.appendChild(el('td',null,r.due?fmt(r.due):'—'));return tr}
+const HEAD=['Tier','Company','Amount','Last activity','Next move','Follow-up due'];
+function table(list){const w=el('div','scroll'),tb=el('table'),th=el('thead'),hr=el('tr');
+  HEAD.forEach((h,i)=>hr.appendChild(el('th',i===2?'n':null,h)));th.appendChild(hr);tb.appendChild(th);
+  const bd=el('tbody');list.forEach(r=>bd.appendChild(row(r)));tb.appendChild(bd);w.appendChild(tb);return w}
+function section(n){const list=live.filter(r=>r.sec===n&&(n===5||r.tier!=='Watch')).sort(cmp);
+  const s=el('section','card');const h=el('header');h.appendChild(el('h2',null,n+'. '+SEC[n]+' ('+list.length+')'));h.appendChild(el('p',null,HINT[n]));s.appendChild(h);
+  if(!list.length)s.appendChild(el('div','empty','Nothing here right now.'));else s.appendChild(table(list));return s}
+function tiles(){const c={URGENT:0,High:0,Medium:0,Watch:0};live.forEach(r=>{if(r.sec<=3)c[r.tier]++});
+  const w=live.filter(r=>r.sec===4||r.sec===5||(r.sec<=3&&r.tier==='Watch')).length;const box=document.getElementById('tiles');
+  [['URGENT','u',c.URGENT],['High','h',c.High],['Medium','m',c.Medium],['Watch and clean-up','w',w]].forEach(x=>{const t=el('div','tile '+x[1]);t.appendChild(el('b',null,String(x[2])));t.appendChild(el('span',null,x[0]));box.appendChild(t)});
+  const wk=rows.filter(r=>r.worked).length;const t=el('div','tile');t.appendChild(el('b',null,String(wk)));t.appendChild(el('span',null,'Touched today'));box.appendChild(t)}
+function queue(){const v=document.getElementById('v_q');[1,2,3].forEach(n=>v.appendChild(section(n)));v.appendChild(section(5));
+  const wk=rows.filter(r=>r.worked&&r.kind==='deal').sort(cmp);
+  if(wk.length){const d=el('details');d.appendChild(el('summary',null,'Touched today ('+wk.length+'): out of the queue, back tomorrow if still unresolved. Includes automated sequence emails.'));d.appendChild(table(wk));v.appendChild(d)}}
+let sortKey='tier',sortDir=-1;
+const OH=[['tier','Tier'],['co','Company'],['amt','Amount'],['last','Last activity'],['sec','Section'],['next','Next move']];
+function oHead(){const hr=document.getElementById('o_h');hr.replaceChildren();OH.forEach(([k,l])=>{const th=el('th','sortable'+(k==='amt'?' n':''),l+(sortKey===k?(sortDir>0?' ▲':' ▼'):''));th.tabIndex=0;th.onclick=()=>{sortDir=sortKey===k?-sortDir:(k==='tier'||k==='amt'||k==='last'?-1:1);sortKey=k;oDraw()};th.onkeydown=e=>{if(e.key==='Enter')th.onclick()};hr.appendChild(th)})}
+function oDraw(){oHead();const q=document.getElementById('o_q').value.toLowerCase(),t=document.getElementById('o_t').value,s=document.getElementById('o_s').value;
+  let list=rows.filter(r=>r.kind==='deal'&&(!q||(r.co+' '+(r.why||'')+' '+(r.next||'')).toLowerCase().includes(q))&&(!t||r.tier===t)&&(!s||String(r.sec)===s));
+  const v=r=>sortKey==='tier'?(RANK[r.tier]||0):(sortKey==='sec'?r.sec:(r[sortKey]||''));
+  list.sort((a,b)=>{const x=v(a),y=v(b);return (x<y?-1:x>y?1:0)*sortDir||cmp(a,b)});
+  document.getElementById('o_count').textContent=list.length+' of '+rows.filter(r=>r.kind==='deal').length+' open deals';
+  const bd=document.getElementById('o_b');bd.replaceChildren();
+  list.forEach(r=>{const tr=el('tr');const a=el('td');a.appendChild(pill(r.tier));tr.appendChild(a);
+    const c=el('td');const l=el('a',null,r.co);l.href=r.url;l.target='_blank';l.rel='noopener';c.appendChild(l);if(r.why)c.appendChild(el('div','why',r.why));tr.appendChild(c);
+    tr.appendChild(el('td','n',money(r.amt)));tr.appendChild(el('td',null,r.last?fmt(r.last)+(r.what?' · '+r.what:''):'—'));
+    tr.appendChild(el('td',null,SEC[r.sec]+(r.worked?' (touched today)':'')));tr.appendChild(el('td',null,r.next||'—'));bd.appendChild(tr)})}
+function show(w){document.getElementById('v_q').hidden=w!=='q';document.getElementById('v_o').hidden=w!=='o';
+  document.getElementById('t_q').setAttribute('aria-pressed',String(w==='q'));document.getElementById('t_o').setAttribute('aria-pressed',String(w==='o'));if(w==='o')oDraw()}
+document.getElementById('t_q').onclick=()=>show('q');document.getElementById('t_o').onclick=()=>show('o');
+['o_q','o_t','o_s'].forEach(i=>document.getElementById(i).addEventListener('input',oDraw));
+tiles();queue();
+</script>
+</body>
+</html>
